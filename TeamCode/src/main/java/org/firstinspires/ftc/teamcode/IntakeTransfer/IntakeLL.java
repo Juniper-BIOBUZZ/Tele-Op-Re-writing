@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.IntakeTransfer;
 
-import com.arcrobotics.ftclib.hardware.motors.Motor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
+
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public class IntakeLL {

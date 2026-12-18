@@ -1,12 +1,14 @@
 package org.firstinspires.ftc.teamcode.IntakeTransfer;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Core.MotorWrapper;
 import org.firstinspires.ftc.teamcode.Core.SensorWrapper;
 import org.firstinspires.ftc.teamcode.Core.ServoWrapper;
@@ -37,8 +39,8 @@ public class IntakeTransferFSM {
 
     public IntakeTransferFSM(HardwareMap hardwareMap) {
         //change ratios based on truth - remove if ratios are not needed
-        Intake = new MotorWrapper(hardwareMap.get(DcMotor.class, "IntakeMotor"), 10);
-        Escalation = new MotorWrapper(hardwareMap.get(DcMotor.class, "EscalationMotor"), 10);
+        Intake = new MotorWrapper(hardwareMap.get(DcMotorEx.class, "IntakeMotor"), 10);
+        Escalation = new MotorWrapper(hardwareMap.get(DcMotorEx.class, "EscalationMotor"), 10);
         Gate = new ServoWrapper(hardwareMap.get(Servo.class, "GateServo"));
         Transfer = new ServoWrapper(hardwareMap.get(Servo.class, "TransferServo"));
         DistanceSensor1 = new SensorWrapper(hardwareMap.get(DistanceSensor.class, "DistanceSensor1"));
@@ -131,16 +133,20 @@ public class IntakeTransferFSM {
     public IntakeLL.IntakeState getIntakeState() {
         return intakeLL.getState();
     }
-
     public double getIntakePower() {
         return Intake.getPower();
+    }
+    public double getIntakeMotorDraw() {
+        return Intake.getCurrent();
     }
     public EscalationLL.EscalationState getEscalationState() {
         return escalationLL.getState();
     }
-
     public double getEscalationPower() {
         return Escalation.getPower();
+    }
+    public double getEscalationMotorDraw() {
+        return Escalation.getCurrent();
     }
     //____________________________________________________
     // Servo Getters
@@ -164,11 +170,9 @@ public class IntakeTransferFSM {
     public double getDistance1() {
         return DistanceSensor1.getDistance();
     }
-
     public double getDistance2() {
         return DistanceSensor2.getDistance();
     }
-
     public double getDistance3() {
         return DistanceSensor3.getDistance();
     }
