@@ -20,12 +20,12 @@ public class IntakeTransferMain extends LinearOpMode {
             telemetry.addLine("________INTAKE TELEMETRY________");
             telemetry.addData("Intake State", intakeTransferFSM.getIntakeState());
             telemetry.addData("Intake Power", intakeTransferFSM.getIntakePower());
-            telemetry.addData("Escaltion Motor Current Draw:",intakeTransferFSM.getIntakeMotorDraw());
+            telemetry.addData("Escalation Motor Current Draw:",intakeTransferFSM.getIntakeMotorDraw());
 
             telemetry.addLine("________TRANSFER TELEMETRY________");
             telemetry.addData("Escalation State", intakeTransferFSM.getEscalationState());
             telemetry.addData("Escalation Power", intakeTransferFSM.getEscalationPower());
-            telemetry.addData("Escaltion Motor Current Draw:",intakeTransferFSM.getEscalationMotorDraw() );
+            telemetry.addData("Escalation Motor Current Draw:",intakeTransferFSM.getEscalationMotorDraw() );
             telemetry.addData("Transfer State", intakeTransferFSM.getTransferState());
             telemetry.addData("Transfer Position", intakeTransferFSM.getTransferPosition());
 
