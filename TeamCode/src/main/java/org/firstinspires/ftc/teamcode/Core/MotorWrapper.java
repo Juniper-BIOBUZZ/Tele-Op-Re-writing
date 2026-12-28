@@ -8,11 +8,10 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 public class MotorWrapper {
     private final DcMotorEx DcMotor;
-    private double ratio;
 
-    public MotorWrapper(DcMotorEx DcMotor, double ratio) {
+    public MotorWrapper(DcMotorEx DcMotor) {
         this.DcMotor = DcMotor;
-        this.ratio = ratio;
+
     }
 
     public void setDirection(DcMotorEx.Direction direction) {

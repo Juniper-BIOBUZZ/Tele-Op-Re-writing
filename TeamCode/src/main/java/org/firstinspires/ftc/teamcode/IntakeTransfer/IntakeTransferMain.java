@@ -5,37 +5,46 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 public class IntakeTransferMain extends LinearOpMode {
-    private IntakeTransferFSM intakeTransferFSM;
+    private TransferFSM transferFSM;
+    private IntakeFSM intakeFSM;
     @Override
     public void runOpMode(){
-        intakeTransferFSM = new IntakeTransferFSM(hardwareMap);
+        transferFSM = new TransferFSM(hardwareMap);
+        intakeFSM = new IntakeFSM(hardwareMap);
         waitForStart();
         while(opModeIsActive()){
             telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-            intakeTransferFSM.findTargetState(gamepad1.cross, gamepad1.triangle, gamepad1.left_bumper, gamepad1.right_bumper);
-            intakeTransferFSM.updateState();
 
-            telemetry.addData("FSM State", intakeTransferFSM.getState());
+            transferFSM.findTargetState(gamepad1.square, gamepad1.left_bumper, gamepad1.right_bumper);
+            transferFSM.updateState();
+
+
+            PollenSensingLL.PollenSensingState pollenState = transferFSM.getPollenSensingState();
+            intakeFSM.findTargetState(gamepad1.cross, gamepad1.triangle, gamepad1.circle, pollenState);
+            intakeFSM.updateState(pollenState);
+
+            telemetry.addData("Intake FSM State", intakeFSM.getState());
+            telemetry.addData("Transfer FSM State", transferFSM.getState());
 
             telemetry.addLine("________INTAKE TELEMETRY________");
-            telemetry.addData("Intake State", intakeTransferFSM.getIntakeState());
-            telemetry.addData("Intake Power", intakeTransferFSM.getIntakePower());
-            telemetry.addData("Escalation Motor Current Draw:",intakeTransferFSM.getIntakeMotorDraw());
+            telemetry.addData("Intake State", intakeFSM.getIntakeState());
+            telemetry.addData("Intake Power", intakeFSM.getIntakePower());
+            telemetry.addData("Intake Motor Current Draw:", intakeFSM.getIntakeMotorDraw());
 
             telemetry.addLine("________TRANSFER TELEMETRY________");
-            telemetry.addData("Escalation State", intakeTransferFSM.getEscalationState());
-            telemetry.addData("Escalation Power", intakeTransferFSM.getEscalationPower());
-            telemetry.addData("Escalation Motor Current Draw:",intakeTransferFSM.getEscalationMotorDraw() );
-            telemetry.addData("Transfer State", intakeTransferFSM.getTransferState());
-            telemetry.addData("Transfer Position", intakeTransferFSM.getTransferPosition());
+            telemetry.addData("Escalation State", transferFSM.getEscalationState());
+            telemetry.addData("Escalation Power", transferFSM.getEscalationPower());
+            telemetry.addData("Escalation Motor Current Draw:", transferFSM.getEscalationMotorDraw() );
+            telemetry.addData("Transfer State", transferFSM.getTransferState());
+            telemetry.addData("Transfer Position", transferFSM.getTransferPosition());
 
             telemetry.addLine("________SHOOTING TELEMETRY________");
-            telemetry.addData("Gate State", intakeTransferFSM.getGateState());
-            telemetry.addData("Gate Position", intakeTransferFSM.getGatePosition());
-            telemetry.addData("Pollen Sensing State", intakeTransferFSM.getPollenSensingState());
-            telemetry.addData("Distance 1 (mm)", intakeTransferFSM.getDistance1());
-            telemetry.addData("Distance 2 (mm)", intakeTransferFSM.getDistance2());
-            telemetry.addData("Distance 3 (mm)", intakeTransferFSM.getDistance3());
+            telemetry.addData("Gate State", transferFSM.getGateState());
+            telemetry.addData("Gate Position", transferFSM.getGatePosition());
+            telemetry.addData("Pollen Sensing State", transferFSM.getPollenSensingState());
+            telemetry.addData("Distance 1 (mm)", transferFSM.getDistance1());
+            telemetry.addData("Distance 2 (mm)", transferFSM.getDistance2());
+            telemetry.addData("Distance 3 (mm)", transferFSM.getDistance3());
 
             telemetry.update();
         }

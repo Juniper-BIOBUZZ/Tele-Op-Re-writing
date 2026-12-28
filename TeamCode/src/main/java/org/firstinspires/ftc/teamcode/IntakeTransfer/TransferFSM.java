@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.IntakeTransfer;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
@@ -8,27 +7,27 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Core.MotorWrapper;
 import org.firstinspires.ftc.teamcode.Core.SensorWrapper;
 import org.firstinspires.ftc.teamcode.Core.ServoWrapper;
 
-public class IntakeTransferFSM {
-    public enum IntakeTransferState {
+public class TransferFSM {
+    public enum TransferState {
         INTAKING,
+        ONEBALL,
         EJECTING,
-        SHOOTING,
-        SHOT
+        SHOOTINGSINGLE,
+        SHOOTINGSUCCESIVE,
+        SHOT,
+        AlLSHOT
     }
 
-    private IntakeTransferState state = IntakeTransferState.INTAKING;
+    private TransferState state = TransferState.INTAKING;
 
-    private IntakeLL intakeLL = new IntakeLL();
     private EscalationLL escalationLL = new EscalationLL();
     private TransferLL transferLL = new TransferLL();
     private GateLL gateLL = new GateLL();
     private PollenSensingLL pollenSensingLL = new PollenSensingLL();
-    private MotorWrapper Intake;
     private MotorWrapper Escalation;
     private ServoWrapper Gate;
     private ServoWrapper Transfer;
@@ -36,11 +35,21 @@ public class IntakeTransferFSM {
     private SensorWrapper DistanceSensor2;
     private SensorWrapper DistanceSensor3;
     private ElapsedTime timer = new ElapsedTime();
+    private ElapsedTime drawTimer = new ElapsedTime();
+    private boolean oneball = false;
+    private boolean isTimerStarted = false;
+    private double transferEngageed = 1;
+    private double transferDisengageed = 0;
+    private double gateDown = 0.25;
+    private double gateUp = 0.05;
+    private double escalating = 0.8;
 
-    public IntakeTransferFSM(HardwareMap hardwareMap) {
-        //change ratios based on truth - remove if ratios are not needed
-        Intake = new MotorWrapper(hardwareMap.get(DcMotorEx.class, "IntakeMotor"), 10);
-        Escalation = new MotorWrapper(hardwareMap.get(DcMotorEx.class, "EscalationMotor"), 10);
+
+
+
+    public TransferFSM(HardwareMap hardwareMap) {
+        Escalation = new MotorWrapper(hardwareMap.get(DcMotorEx.class, "EscalationMotor"));
+        Escalation.setDirection(DcMotorSimple.Direction.FORWARD);
         Gate = new ServoWrapper(hardwareMap.get(Servo.class, "GateServo"));
         Transfer = new ServoWrapper(hardwareMap.get(Servo.class, "TransferServo"));
         DistanceSensor1 = new SensorWrapper(hardwareMap.get(DistanceSensor.class, "DistanceSensor1"));
@@ -49,96 +58,115 @@ public class IntakeTransferFSM {
 
     }
 
-    public IntakeTransferState findTargetState(boolean cross, boolean triangle, boolean leftBumper, boolean rightBumper) {
-        if (cross){ // Ejecting
-            state = IntakeTransferState.EJECTING;
+    public TransferState findTargetState(boolean square, boolean leftBumper, boolean rightBumper) {
+        if (square){ // Intaking
+            state = TransferState.INTAKING;
         }
-        if (triangle){// Intaking
-            state = IntakeTransferState.INTAKING;
+        if (leftBumper){ //Single Shots
+            state = TransferState.SHOOTINGSINGLE;
         }
-        if (leftBumper){//Single Shots
-            state = IntakeTransferState.SHOOTING;
-            shootingSingle();
-        }
-        if (rightBumper){//Succesive Shots
-            state = IntakeTransferState.SHOOTING;
+        if (rightBumper){ //Succesive Shots
+            state = TransferState.SHOOTINGSUCCESIVE;
             shootingSuccesive();
         }
-        updateState();
         return state;
     }
+    public void CurrentDrawDetection(){
+        oneball = false;
+        if (Escalation.getCurrent() > pollenSensingLL.threshold) {
+            if (!isTimerStarted) {
+                drawTimer.reset();
+                isTimerStarted = true;
+            }
+
+            if (drawTimer.seconds() >= 0.5) {
+                oneball = true;
+            }
+        } else {
+            isTimerStarted = false;
+            oneball = false;
+        }
+
+    }
     public void updateState(){
-        intakeLL.updateState(Intake.getPower(), Intake.getDirection());
         transferLL.updateState(Transfer.getPosition());
         gateLL.updateState(Gate.getPosition());
         escalationLL.updateState(Escalation.getPower());
-        pollenSensingLL.updateState(DistanceSensor1.getDistance(),DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), 0.0);
-        //get real current draw thing-like make the thing and get it
+        pollenSensingLL.updateState(DistanceSensor1.getDistance(),DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), Escalation.getCurrent());
+
         switch (state) {
             case INTAKING:
-                Intake.setPower(1);
-                Intake.setDirection(DcMotorSimple.Direction.FORWARD);
+                Escalation.setPower(escalating);
+                Transfer.setPosition(transferDisengageed);
+                CurrentDrawDetection();
+                if (oneball){
+                  state = TransferState.ONEBALL;
+                }
                 break;
-            case EJECTING:
-                Intake.setPower(0.5);
-                Intake.setDirection(DcMotorSimple.Direction.REVERSE);
-                break;
-            case SHOOTING:
+            case SHOOTINGSUCCESIVE:
+                shootingSuccesive();
                 if (pollenSensingLL.getState() == PollenSensingLL.PollenSensingState.ZERO) {
-                    state = IntakeTransferState.SHOT;
+                    state = TransferState.AlLSHOT;
+                }
+                break;
+            case SHOOTINGSINGLE:
+                shootingSingle();
+                state = TransferState.SHOT;
+                break;
+            case ONEBALL:
+                Escalation.setPower(0);
+                Transfer.setPosition(transferDisengageed);
+                CurrentDrawDetection();
+                if (!oneball){
+                    state = TransferState.INTAKING;
                 }
                 break;
             case SHOT:
+            case AlLSHOT:
                 break;
         }
     }
     public void shootingSingle() {
-            Escalation.setPower(1);
+            Escalation.setPower(escalating);
             timer.reset();
             while (timer.milliseconds() < 1500) {
-                Gate.setPosition(1); //update with truth -"open"
+                Gate.setPosition(gateUp);
             }
-            Gate.setPosition(0); //update with truth -"closed"
+            Gate.setPosition(gateDown);
             Escalation.setPower(0);
             timer.reset();
             while (timer.milliseconds()< 1500){
-                Transfer.setPosition(1); //update with truth-"Engaged"
+                Transfer.setPosition(transferEngageed);
             }
-            Transfer.setPosition(0); //update with truth-"disengaged"
-            pollenSensingLL.updateState(DistanceSensor1.getDistance(),DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), 0.0);
-            //get real current draw thing-like make the thing and get it
+            Transfer.setPosition(transferDisengageed);
+            pollenSensingLL.updateState(DistanceSensor1.getDistance(),DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), Escalation.getCurrent());
+
+
             //escalation on, gate open and release(wait a bit), gate close, escalation off, transfer lock(engage)
             //then let balls move up and then transfer unlock(disengage)
 
     }
+
     public void shootingSuccesive(){
-        Escalation.setPower(1); //update with truth
+        Escalation.setPower(escalating);
+        pollenSensingLL.updateState(DistanceSensor1.getDistance(), DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), Escalation.getCurrent());
         while (pollenSensingLL.getState() != PollenSensingLL.PollenSensingState.ZERO){
-            Transfer.setPosition(1); //update with truth - "engaged"
-            Gate.setPosition(1); //update with truth -"open"
+            Transfer.setPosition(transferEngageed);
+            Gate.setPosition(gateUp);
         }
-        Gate.setPosition(0); //update with truth-"closed"
-        Transfer.setPosition(0); //update with truth-"disengaged"
+        Gate.setPosition(gateDown);
+        Transfer.setPosition(transferDisengageed);
         Escalation.setPower(0);
-        state = IntakeTransferState.SHOT;
+        state = TransferState.SHOT;
         //escalation charges up and transfer locks, and then gate opens
     }
 
     //getters:
-    public IntakeTransferState getState() {
+    public TransferState getState() {
         return state;
     }
     // _________________________________________
     // Motor Getters
-    public IntakeLL.IntakeState getIntakeState() {
-        return intakeLL.getState();
-    }
-    public double getIntakePower() {
-        return Intake.getPower();
-    }
-    public double getIntakeMotorDraw() {
-        return Intake.getCurrent();
-    }
     public EscalationLL.EscalationState getEscalationState() {
         return escalationLL.getState();
     }

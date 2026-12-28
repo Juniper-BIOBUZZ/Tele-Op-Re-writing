@@ -11,11 +11,10 @@ public class IntakeLL {
         OFF
     }
     private IntakeState state = IntakeState.INTAKING;
-    private double tolerance = 0.1;
     public IntakeState updateState(double power, DcMotorSimple.Direction direction) {
-        if (Math.abs(power) <= tolerance) {
+        if (Math.abs(power) <= 0.1) {
             state = IntakeState.OFF;
-        } else if (direction == DcMotorSimple.Direction.FORWARD){ //Edit this based of truth
+        } else if (direction == DcMotorSimple.Direction.FORWARD){
             state = IntakeState.INTAKING;
         } else {
             state = IntakeState.EJECTING;
