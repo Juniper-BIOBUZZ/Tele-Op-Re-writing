@@ -17,7 +17,8 @@ public class PollenSensingLL {
     private double D1 = 01;
     private double D2 = 02;
     private double D3 = 03;
-    private double threshold = 00;
+    public double threshold = 00;
+
 
 
     public PollenSensingState updateState(double Distance1, double Distance2, double Distance3, double currentDraw) {

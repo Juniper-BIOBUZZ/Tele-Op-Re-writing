@@ -7,13 +7,13 @@ public class TransferLL {
         Disengaged
     }
     private TransferState state = TransferState.Disengaged;
-    private double tolerance = 0.1;
+    private double threshold = 0.1; //edit based of truth
 
     public TransferState updateState(double position) {
-        if (position < tolerance) {
-            state = TransferState.Disengaged; //Edit this based of truth
+        if (position < threshold) { //Edit this based of truth
+            state = TransferState.Disengaged;
         } else {
-            state = TransferState.Engaged;//Edit this based of truth
+            state = TransferState.Engaged;
         }
         return state;
     }

@@ -7,13 +7,13 @@ public class GateLL {
         OPEN
     }
     private GateState state = GateState.CLOSED;
-    private double tolerance = 0.1;
+    private double tolerance = 0.03;
 
     public GateState updateState(double position) {
-        if (position < tolerance) {
-            state = GateState.CLOSED; //Edit this based of truth
+        if (Math.abs(position-0.25) < tolerance) {
+            state = GateState.CLOSED;
         } else {
-            state = GateState.OPEN;//Edit this based of truth
+            state = GateState.OPEN;
         }
         return state;
     }
