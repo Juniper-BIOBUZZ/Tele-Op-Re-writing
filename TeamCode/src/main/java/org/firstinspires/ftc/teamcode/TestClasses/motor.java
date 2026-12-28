@@ -16,7 +16,7 @@ public class motor extends LinearOpMode {
     public void runOpMode() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         motor = hardwareMap.get(DcMotorEx.class, "motor");
-        power = 1.0;
+        power = 0.8;
         waitForStart();
         while (opModeIsActive()){
             motor.setPower(power);

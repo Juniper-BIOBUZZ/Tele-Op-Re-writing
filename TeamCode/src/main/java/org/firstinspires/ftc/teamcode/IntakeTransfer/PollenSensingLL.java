@@ -17,7 +17,7 @@ public class PollenSensingLL {
     private double D1 = 01;
     private double D2 = 02;
     private double D3 = 03;
-    public double threshold = 00;
+    public double threshold = 1.0;
 
 
 

@@ -57,18 +57,18 @@ public class sensing extends LinearOpMode {
             servo.setPosition(position);
             currentAmps = motor.getCurrent(CurrentUnit.AMPS);
 
-            ball1 = distance1 < distanceThreshold;
-            ball2 = distance2 < distanceThreshold;
-            ball3 = distance3 < distanceThreshold;
-            ball4 = currentAmps > ampsThreshold;
+            ball1 = currentAmps > ampsThreshold;
+            ball2 = distance3 < distanceThreshold;
+            ball3 = distance2 < distanceThreshold;
+            ball4 = distance1 < distanceThreshold;
 
-            if(ball4){
+            if(ball1){
                 state = "One";
-                if (ball3){
+                if (ball2){
                     state = "Two";
-                    if (ball2){
+                    if (ball3){
                         state = "Three";
-                        if (ball1){
+                        if (ball4){
                             state = "Four";
                         }
                     }
