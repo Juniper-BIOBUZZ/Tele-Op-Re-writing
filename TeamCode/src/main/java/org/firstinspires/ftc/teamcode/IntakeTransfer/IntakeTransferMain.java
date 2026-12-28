@@ -15,14 +15,22 @@ public class IntakeTransferMain extends LinearOpMode {
         while(opModeIsActive()){
             telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-            transferFSM.findTargetState(gamepad1.square, gamepad1.left_bumper, gamepad1.right_bumper);
+            transferFSM.findTargetState(gamepad1.left_bumper, gamepad1.right_bumper, gamepad1.dpad_left, gamepad1.dpad_right, gamepad1.dpad_up);
             transferFSM.updateState();
 
-
             PollenSensingLL.PollenSensingState pollenState = transferFSM.getPollenSensingState();
-            intakeFSM.findTargetState(gamepad1.cross, gamepad1.triangle, gamepad1.circle, pollenState);
+            intakeFSM.findTargetState(gamepad1.dpad_left, gamepad1.dpad_right, gamepad1.dpad_down, pollenState);
             intakeFSM.updateState(pollenState);
 
+            /* CONTROLS:
+            DpadLeft = Intake -> Ejecting + Transfer -> Ejecting
+            DpadRight = Intake -> Intaking + Transfer -> No Ball Intake
+            DpadUp = Transfer -> General Intake(already 1 ball)
+            DpadDown = Intake -> Off
+            LeftBumper = Single Shooting
+            RightBumper = Successive Shooting
+
+             */
             telemetry.addData("Intake FSM State", intakeFSM.getState());
             telemetry.addData("Transfer FSM State", transferFSM.getState());
 

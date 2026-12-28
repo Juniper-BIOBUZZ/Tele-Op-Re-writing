@@ -13,8 +13,8 @@ import org.firstinspires.ftc.teamcode.Core.ServoWrapper;
 
 public class TransferFSM {
     public enum TransferState {
-        INTAKING,
-        ONEBALL,
+        INTAKINGNOBALL,
+        INTAKINGGEN,
         EJECTING,
         SHOOTINGSINGLE,
         SHOOTINGSUCCESIVE,
@@ -22,7 +22,7 @@ public class TransferFSM {
         AlLSHOT
     }
 
-    private TransferState state = TransferState.INTAKING;
+    private TransferState state = TransferState.INTAKINGNOBALL;
 
     private EscalationLL escalationLL = new EscalationLL();
     private TransferLL transferLL = new TransferLL();
@@ -58,9 +58,12 @@ public class TransferFSM {
 
     }
 
-    public TransferState findTargetState(boolean square, boolean leftBumper, boolean rightBumper) {
-        if (square){ // Intaking
-            state = TransferState.INTAKING;
+    public TransferState findTargetState(boolean leftBumper, boolean rightBumper, boolean dpadLeft, boolean dpadRight, boolean dPadUp) {
+        if (dPadUp){//Intaking(1 Ball Already Intake)
+            state = TransferState.INTAKINGGEN; //transfer motor on , gen is it not on(for other balls, thus "gen")
+        }
+        if (dpadRight){// Intaking(0 ball intake)
+            state = TransferState.INTAKINGNOBALL;
         }
         if (leftBumper){ //Single Shots
             state = TransferState.SHOOTINGSINGLE;
@@ -68,6 +71,9 @@ public class TransferFSM {
         if (rightBumper){ //Succesive Shots
             state = TransferState.SHOOTINGSUCCESIVE;
             shootingSuccesive();
+        }
+        if (dpadLeft){//ejecting
+            state = TransferState.EJECTING;
         }
         return state;
     }
@@ -95,12 +101,12 @@ public class TransferFSM {
         pollenSensingLL.updateState(DistanceSensor1.getDistance(),DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), Escalation.getCurrent());
 
         switch (state) {
-            case INTAKING:
+            case INTAKINGNOBALL:
                 Escalation.setPower(escalating);
                 Transfer.setPosition(transferDisengageed);
                 CurrentDrawDetection();
                 if (oneball){
-                  state = TransferState.ONEBALL;
+                  state = TransferState.INTAKINGGEN;
                 }
                 break;
             case SHOOTINGSUCCESIVE:
@@ -113,13 +119,17 @@ public class TransferFSM {
                 shootingSingle();
                 state = TransferState.SHOT;
                 break;
-            case ONEBALL:
+            case INTAKINGGEN:
                 Escalation.setPower(0);
                 Transfer.setPosition(transferDisengageed);
                 CurrentDrawDetection();
                 if (!oneball){
-                    state = TransferState.INTAKING;
+                    state = TransferState.INTAKINGNOBALL;
                 }
+                break;
+            case EJECTING:
+                Escalation.setPower(-0.8);
+                Transfer.setPosition(transferEngageed);
                 break;
             case SHOT:
             case AlLSHOT:
@@ -149,10 +159,10 @@ public class TransferFSM {
 
     public void shootingSuccesive(){
         Escalation.setPower(escalating);
-        pollenSensingLL.updateState(DistanceSensor1.getDistance(), DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), Escalation.getCurrent());
         while (pollenSensingLL.getState() != PollenSensingLL.PollenSensingState.ZERO){
             Transfer.setPosition(transferEngageed);
             Gate.setPosition(gateUp);
+            pollenSensingLL.updateState(DistanceSensor1.getDistance(), DistanceSensor2.getDistance(), DistanceSensor3.getDistance(), Escalation.getCurrent());
         }
         Gate.setPosition(gateDown);
         Transfer.setPosition(transferDisengageed);

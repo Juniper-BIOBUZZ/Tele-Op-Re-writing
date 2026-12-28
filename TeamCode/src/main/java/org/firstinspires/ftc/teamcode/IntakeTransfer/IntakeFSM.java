@@ -23,14 +23,14 @@ public class IntakeFSM {
         Intake = new MotorWrapper(hardwareMap.get(DcMotorEx.class, "IntakeMotor"));
     }
 
-    public IntakeState findTargetState(boolean cross, boolean triangle, boolean circle, PollenSensingLL.PollenSensingState pollenState) {
-        if (cross){ // Ejecting
+    public IntakeState findTargetState(boolean dpadLeft, boolean dpadRight, boolean dpadDown, PollenSensingLL.PollenSensingState pollenState) {
+        if (dpadLeft){ // Ejecting
             state = IntakeState.EJECTING;
         }
-        if (triangle){// Intaking
+        if (dpadRight){// Intaking
             state = IntakeState.INTAKING;
         }
-        if (circle){
+        if (dpadDown){
             state = IntakeState.OFF;
         }
         return state;
