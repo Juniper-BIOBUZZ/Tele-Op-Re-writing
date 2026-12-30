@@ -4,6 +4,8 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Core.ServoWrapper;
+
 public class IntakeTransferMain extends LinearOpMode {
     private TransferFSM transferFSM;
     private IntakeFSM intakeFSM;
@@ -19,7 +21,7 @@ public class IntakeTransferMain extends LinearOpMode {
             transferFSM.updateState();
 
             PollenSensingLL.PollenSensingState pollenState = transferFSM.getPollenSensingState();
-            intakeFSM.findTargetState(gamepad1.dpad_left, gamepad1.dpad_right, gamepad1.dpad_down, pollenState);
+            intakeFSM.findTargetState(gamepad1.cross, gamepad1.dpad_left, gamepad1.dpad_right, gamepad1.dpad_down, pollenState);
             intakeFSM.updateState(pollenState);
 
             /* CONTROLS:
@@ -29,22 +31,27 @@ public class IntakeTransferMain extends LinearOpMode {
             DpadDown = Intake -> Off
             LeftBumper = Single Shooting
             RightBumper = Successive Shooting
-
+            Triangle = Flower Bar Up
+            Cross = Flower Bar Down
              */
+            telemetry.addLine("________HIGH LEVEL TELEMETRY________");
             telemetry.addData("Intake FSM State", intakeFSM.getState());
             telemetry.addData("Transfer FSM State", transferFSM.getState());
 
             telemetry.addLine("________INTAKE TELEMETRY________");
-            telemetry.addData("Intake State", intakeFSM.getIntakeState());
+            telemetry.addData("IntakeLL State", intakeFSM.getIntakeLLState());
             telemetry.addData("Intake Power", intakeFSM.getIntakePower());
             telemetry.addData("Intake Motor Current Draw:", intakeFSM.getIntakeMotorDraw());
+            telemetry.addData("FlowerBar State", intakeFSM.getFlowerBarState());
+            telemetry.addData("FBSL Position", intakeFSM.getFBSLposition());
+            telemetry.addData("FBSR Position", intakeFSM.getFBSRposition());
 
             telemetry.addLine("________TRANSFER TELEMETRY________");
-            telemetry.addData("Escalation State", transferFSM.getEscalationState());
-            telemetry.addData("Escalation Power", transferFSM.getEscalationPower());
+            telemetry.addData("Escalation Motor State", transferFSM.getEscalationState());
+            telemetry.addData("Escalation Moto Power", transferFSM.getEscalationPower());
             telemetry.addData("Escalation Motor Current Draw:", transferFSM.getEscalationMotorDraw() );
-            telemetry.addData("Transfer State", transferFSM.getTransferState());
-            telemetry.addData("Transfer Position", transferFSM.getTransferPosition());
+            telemetry.addData("Transfer Servo State", transferFSM.getTransferState());
+            telemetry.addData("Transfer Servo Position", transferFSM.getTransferPosition());
 
             telemetry.addLine("________SHOOTING TELEMETRY________");
             telemetry.addData("Gate State", transferFSM.getGateState());

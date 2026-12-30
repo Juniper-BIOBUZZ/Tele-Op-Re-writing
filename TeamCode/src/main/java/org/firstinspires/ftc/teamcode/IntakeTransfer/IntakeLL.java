@@ -5,23 +5,23 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public class IntakeLL {
 
-    public enum IntakeState {
+    public enum IntakeLLState {
         INTAKING,
         EJECTING,
         OFF
     }
-    private IntakeState state = IntakeState.INTAKING;
+    private IntakeLLState state = IntakeLLState.INTAKING;
     public IntakeState updateState(double power, DcMotorSimple.Direction direction) {
         if (Math.abs(power) <= 0.1) {
             state = IntakeState.OFF;
         } else if (direction == DcMotorSimple.Direction.FORWARD){
-            state = IntakeState.INTAKING;
+            state = IntakeLLState.INTAKING;
         } else {
-            state = IntakeState.EJECTING;
+            state = IntakeLLState.EJECTING;
         }
         return state;
     }
-    public IntakeState getState() {
+    public IntakeLLState getState() {
         return state;
     }
 
